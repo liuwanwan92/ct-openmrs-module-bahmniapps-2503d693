@@ -3,11 +3,16 @@
 This directory of bahmniapps contains a webpack build system to package the various react
 micro-frontends (mfe) available.
 
+> ⚠️ **核心规则**：改了 `src/**` 必须 `yarn build`，产物在 `../ui/app/micro-frontends-dist/`，会被主界面 `ui` 的构建**原样打包**。不重建 = 发布旧产物。**构建顺序：先 `micro-frontends` 再 `ui`。** 需 **Node 14.x**（Node 10 跑不起来）。完整维护说明见 [`../docs/frontend-maintenance.md`](../docs/frontend-maintenance.md)。
+
 ## Find detailed documentation on the Wiki
 1. [Architecture of Bahmni micro-frontends](https://bahmni.atlassian.net/wiki/spaces/BAH/pages/3210477602/Micro-frontends+MFE+architecture+for+UI)
 2. [How to add/edit/integrate Bahmni micro-frontends](https://bahmni.atlassian.net/wiki/spaces/BAH/pages/3211755555/How+to+implement+micro-frontends)
 
 ### Important commands
+
+> Requires **Node 14.x** and **yarn** (npm is rejected).
+
 #### install all dependencies
 ```
 $ yarn install

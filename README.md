@@ -14,17 +14,19 @@
 5. All Epics, Stories, Bugs, etc are tracked in [JIRA: Volunteer Board](https://bahmni.atlassian.net/secure/RapidBoard.jspa?rapidView=25&projectKey=BAH&quickFilter=66).
 6. To Run Bahmni locally you should use Docker option of Bahmni or Vagrant option. Docker is recommended.
 
+> 📘 **前端维护 / 带新人必读**：什么时候只改主界面、什么时候要先构建 `micro-frontends` 产物、改完最少跑哪些测试、Docker 与 Vagrant 热部署各自怎么走、Node/依赖版本卡点——统一看 [`docs/frontend-maintenance.md`](docs/frontend-maintenance.md)。
+
 # Build
 
 ### Notes
-1. This build requires Node, npm, yarn, grunt and compass (ruby).
-2. You can see the [Github Action Build](https://github.com/Bahmni/openmrs-module-bahmniapps/actions/workflows/build_publish.yml) to see what commands get executed.
+1. This build requires **Node 14.x**, **yarn** (not npm), grunt and compass (ruby 3.1).
+2. You can see the [Github Action Build](https://github.com/Bahmni/openmrs-module-bahmniapps/actions/workflows/build_publish.yml) to see what commands get executed — **GitHub Actions is the authoritative CI/release pipeline; the Travis badge above is legacy.**
 
 ### One time installation:
 
 These steps need to performed ONLY the FIRST TIME you set up this code.
 
-1. Install node/npm (node version: 10.11.0). Preferably use nvm, so that you have control over which project uses which version of node. See:
+1. Install node/npm (**Node 14.x** — matches CI; the `micro-frontends` toolchain requires Node ≥ 14, so the old 10.11.0 no longer works). Preferably use nvm, so that you have control over which project uses which version of node. See:
    - [how to install Node using nvm](https://github.com/nvm-sh/nvm).
    - [how to install NodeJS on mac](https://www.newline.co/@Adele/how-to-install-nodejs-and-npm-on-macos--22782681).
 2. Install Yarn: `npm install -g yarn`
@@ -37,25 +39,24 @@ These steps need to performed ONLY the FIRST TIME you set up this code.
 
 ### Build commands
 
-**NOTE:**
-Run these commands from within the `micro-frontends` sub-folder
-1. `yarn install`
-2. `yarn build`
-3. If build is successful, the `../ui/app/micro-frontends-dist` folder has the set of files which can be used by the angular modules for their build
+> ⚠️ **Order matters: build `micro-frontends` first, then `ui`.** The React micro-frontends compile into `ui/app/micro-frontends-dist/`, which the `ui` grunt build then ships verbatim into `ui/dist/`. Skip the rebuild and you ship a stale bundle. Full rules (when to rebuild, which tests, hot-deploy) → [`docs/frontend-maintenance.md`](docs/frontend-maintenance.md).
 
-Run these commands from within the `ui` sub-folder.
+```bash
+# 1) micro-frontends (React) — produces ui/app/micro-frontends-dist/
+cd micro-frontends && yarn install && yarn build
 
-1. `yarn install`
-2. `yarn ci` (will internally trigger grunt)
-3. If build is successful, the `dist` folder has the set of files to be deployed in Apache (or in Vagrant).
+# 2) ui (AngularJS main app) — produces ui/dist/
+cd ../ui && yarn install && yarn ci   # = grunt bundle && grunt uglify-and-rename && grunt web
+```
 
-### Docker (Hot Deploy)
+### Hot Deploy (Docker & Vagrant)
 
-1. If you are using Bahmni Docker, then you can hot deploy your app by following these steps: [Bahmni Web Configurations Docker (Wiki)](https://bahmni.atlassian.net/wiki/spaces/BAH/pages/3117449349/Bahmni-Web+Configurations+docker)
+Both symlink the web root `/var/www/bahmniapps` to `ui/app/`, so **AngularJS** edits show on refresh with no build — but **React (`micro-frontends/src/**`) edits still require `cd micro-frontends && yarn build` first**, because the browser loads the built bundle, not the source.
 
-### Vagrant (Hot Deploy)
+- **Docker** (recommended): `scripts/docker-link.sh [app|dist]`, or follow [Bahmni Web Configurations Docker (Wiki)](https://bahmni.atlassian.net/wiki/spaces/BAH/pages/3117449349/Bahmni-Web+Configurations+docker).
+- **Vagrant**: `scripts/vagrant-link.sh [app|dist]` (needs the `bahmni-vagrant` repo as a sibling and the VM running).
 
-1. You can also sym-link the `/var/www/bahmniapps` folder in Vagrant to `{CODE_DIR}/ui/app/` folder so that JS changes are reflected immediately.
+Details and the rebuild caveat → [`docs/frontend-maintenance.md`](docs/frontend-maintenance.md).
 
 
 ### Debugging AngularJS App
