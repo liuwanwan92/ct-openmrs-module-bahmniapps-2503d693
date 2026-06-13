@@ -1,5 +1,9 @@
 # Bahmni Micro-Frontends
 
+> 📖 **前端维护手册** — 本目录的构建只是整个前端流水线的第一步。
+> 完整的环境配置、测试要求、热部署步骤和常见坑，
+> 请参见 [docs/frontend-maintenance-guide.md](../docs/frontend-maintenance-guide.md)。
+
 This directory of bahmniapps contains a webpack build system to package the various react
 micro-frontends (mfe) available.
 
@@ -25,7 +29,11 @@ $ yarn build
 ```
 
 The build output is generated into `../ui/app/micro-frontends-dist/`. This is done so that the
-main bahmni-apps can reference the built files from there
+main bahmni-apps can reference the built files from there.
+
+> ⚠️ **重要：** 这里的 `yarn build` 只是第一步。产物输出到 `ui/app/micro-frontends-dist/` 后，
+> 还需要在 `ui/` 目录下重新执行 `yarn ci`（或 `yarn bundle`），Grunt 才会把新的 MFE 产物
+> 打包进最终的 `ui/dist/`。否则页面加载的仍然是旧的 MFE 文件。
 
 
 ## Understanding the build output

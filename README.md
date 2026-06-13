@@ -1,8 +1,7 @@
 # Bahmni Apps
 
-[![Build Status](https://travis-ci.org/Bahmni/openmrs-module-bahmniapps.svg?branch=master)](https://travis-ci.org/Bahmni/openmrs-module-bahmniapps)
-
 [![Build and Publish](https://github.com/Bahmni/openmrs-module-bahmniapps/actions/workflows/build_publish.yml/badge.svg)](https://github.com/Bahmni/openmrs-module-bahmniapps/actions/workflows/build_publish.yml)
+[![PR Validation](https://github.com/Bahmni/openmrs-module-bahmniapps/actions/workflows/validate_pr.yml/badge.svg)](https://github.com/Bahmni/openmrs-module-bahmniapps/actions/workflows/validate_pr.yml)
 
 1. This repository contains most of the frontend code for the **Bahmni EMR**. It is written in **AngularJS** with
    only the Form viewer part utilising _React_.
@@ -14,6 +13,10 @@
 5. All Epics, Stories, Bugs, etc are tracked in [JIRA: Volunteer Board](https://bahmni.atlassian.net/secure/RapidBoard.jspa?rapidView=25&projectKey=BAH&quickFilter=66).
 6. To Run Bahmni locally you should use Docker option of Bahmni or Vagrant option. Docker is recommended.
 
+> 📖 **前端维护手册** — 详细的构建流程、测试要求、热部署步骤和常见坑，
+> 请参见 [docs/frontend-maintenance-guide.md](docs/frontend-maintenance-guide.md)。
+> 新成员必读。
+
 # Build
 
 ### Notes
@@ -24,9 +27,10 @@
 
 These steps need to performed ONLY the FIRST TIME you set up this code.
 
-1. Install node/npm (node version: 10.11.0). Preferably use nvm, so that you have control over which project uses which version of node. See:
+1. Install node/npm (node version: **14.x**, as used in CI). Preferably use nvm, so that you have control over which project uses which version of node. See:
    - [how to install Node using nvm](https://github.com/nvm-sh/nvm).
    - [how to install NodeJS on mac](https://www.newline.co/@Adele/how-to-install-nodejs-and-npm-on-macos--22782681).
+   - **Note:** `.nvmrc` still says `v10.11.0` (legacy). CI actually uses Node 14.x. Use `nvm install 14 && nvm use 14` locally.
 2. Install Yarn: `npm install -g yarn`
 3. Install Grunt: `npm install -g grunt-cli`
 4. Install Compass:
@@ -38,7 +42,7 @@ These steps need to performed ONLY the FIRST TIME you set up this code.
 ### Build commands
 
 **NOTE:**
-Run these commands from within the `micro-frontends` sub-folder
+Run these commands from within the `micro-frontends` sub-folder **only if** you have made changes to files in `micro-frontends/`, or if this is your first build. If you only modified files in `ui/`, you can skip directly to the `ui` steps below.
 1. `yarn install`
 2. `yarn build`
 3. If build is successful, the `../ui/app/micro-frontends-dist` folder has the set of files which can be used by the angular modules for their build
@@ -56,6 +60,7 @@ Run these commands from within the `ui` sub-folder.
 ### Vagrant (Hot Deploy)
 
 1. You can also sym-link the `/var/www/bahmniapps` folder in Vagrant to `{CODE_DIR}/ui/app/` folder so that JS changes are reflected immediately.
+2. Run `scripts/vagrant-link.sh` from the project root. For details and caveats, see the [frontend maintenance guide](docs/frontend-maintenance-guide.md#7-热部署docker-与-vagrant-各自怎么走).
 
 
 ### Debugging AngularJS App
